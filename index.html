@@ -70,13 +70,21 @@
   .btn{font-size:17px;min-height:54px;}
   .q .qt{font-size:17px;} .q .qh{font-size:15px;} .q textarea{font-size:17px;} .q .fb{font-size:16px;}
   .hint{font-size:15px;color:#4A5651;}
+  /* v113: 객관식 2지선다 */
+  .chs{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .ch{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;text-align:left;font-family:inherit;font-size:17px;font-weight:700;color:#1F2A26;background:#fff;border:2px solid #CBD5D0;border-radius:12px;padding:10px 12px;}
+  .ch .no{flex:0 0 30px;height:30px;border-radius:50%;background:#EEF0EE;color:#1F2A26;display:grid;place-items:center;font-weight:800;}
+  .ch .tx{flex:1;line-height:1.4;}
+  .ch.right{border-color:var(--fresh);background:#E9F4EE;} .ch.right .no{background:var(--fresh);color:#fff;} .ch.right .tx::after{content:"  ✔ 정답";color:var(--fresh);font-weight:800;}
+  .ch.wrong{border-color:#C0392B;background:#FBE9E5;} .ch.wrong .no{background:#C0392B;color:#fff;} .ch.wrong .tx::after{content:"  ✖ 내 선택";color:#C0392B;font-weight:800;}
+  .ch:disabled{opacity:1;}
   .card h2{font-size:18px;} .card h2 .st{font-size:13px;}
   #installBar{position:fixed;left:12px;right:12px;bottom:56px;z-index:6;background:#FFF6EA;color:#A8632A;border:1.5px solid #E4D9C6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px -14px rgba(0,0,0,.6);}
   #installBar.hidden{display:none;}
 </style>
 </head>
 <body>
-<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small><span class="ver" id="verTag">v112 · 11/13 13:34 업데이트</span></div>
+<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small><span class="ver" id="verTag">v113 · 11/13 13:44 업데이트</span></div>
 <div class="wrap">
   <div class="card" id="cardWho">
     <h2>1. 나는 누구? <span class="st" id="stWho">선택</span></h2>
@@ -96,7 +104,7 @@
       <h2>3. 위생 문제 풀기 <span class="st" id="stQuiz">0/0</span></h2>
       <div id="quiz"></div>
       <div class="score" id="score"></div>
-      <div class="hint">답을 적고 「답 제출」을 누르면 자동으로 채점됩니다(표현이 달라도 뜻이 맞으면 정답). 두 번 틀리면 정답을 알려주고 확인 완료로 넘어갑니다. 적은 답은 그대로 기록됩니다.</div>
+      <div class="hint">두 개 중 맞는 답을 누르세요. 한 번 누르면 바로 채점됩니다. 틀려도 정답을 알려 주고 다음으로 넘어갈 수 있습니다.</div>
     </div>
     <div class="card" id="cardSign">
       <h2>4. 개인 서명하고 완료 <span class="st" id="stSign">대기</span></h2>
@@ -250,23 +258,37 @@ function grade(x, user){
   var nums = (x.a||"").match(/\d+(\.\d+)?/g)||[]; if(nums.length && nums.every(function(n){ return user.indexOf(n)>=0; })) return true;
   return sim(u, full) >= 0.3;
 }
+// 객관식 2지선다 (v113): 정답 + 쉬운 오답 1개. 오답은 같은 달(없으면 다른 달) 다른 문제의 정답에서 고르고, 숫자 답은 숫자를 바꿔 만듭니다.
+function hashOf(s){ var h=0; s=String(s||""); for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+function wrongOf(x, Q){
+  var a = String(x.a||"").trim(), na = norm(a);
+  var OX = {"o":"X","x":"O","○":"X","×":"O","예":"아니오","아니오":"예","맞다":"틀리다","틀리다":"맞다"};
+  if(OX[a.toLowerCase()]) return OX[a.toLowerCase()];
+  var mNum = a.match(/\d+(\.\d+)?/);
+  if(mNum && a.length<=24){ var n = parseFloat(mNum[0]); var w = n>=10 ? n*3 : (n>0 ? n+20 : 30); w = Math.round(w*10)/10; return a.replace(mNum[0], String(w)); }
+  var pool = [];
+  Q.forEach(function(y){ if(y!==x && y.a) pool.push(String(y.a).trim()); });
+  if(pool.length<1) (DATA.months||[]).forEach(function(mm){ (mm&&mm.quiz||[]).forEach(function(y){ if(y.a && String(y.a).trim()!==a) pool.push(String(y.a).trim()); }); });
+  pool = pool.filter(function(p){ return norm(p)!==na && sim(norm(p), na) < 0.3; });
+  if(!pool.length) return "해당 없음 (관리하지 않아도 된다)";
+  return pool[hashOf(x.q) % pool.length];
+}
+function choicesOf(x, Q){ var a = String(x.a||"").trim(), w = wrongOf(x, Q); return (hashOf(x.q+"|"+a) % 2) ? [w, a] : [a, w]; }
 function renderQuiz(){
   var m = month(); var Q = (m && m.quiz)||[]; var box = $("#quiz");
-  box.innerHTML = Q.length ? Q.map(function(x,i){ var a = state.answers[i]||{}; var done = a.done===true; var fb="";
-    if(done && a.ok) fb='<div class="fb ok">✔ 정답! '+esc(x.a)+'</div>';
-    else if(done) fb='<div class="fb show">정답 · '+esc(x.a)+'<br><span style="font-weight:600;">확인 완료로 처리되었습니다. 꼭 기억해 두세요!</span></div>';
-    else if(a.tries>0) fb='<div class="fb no">아쉬워요, 다시 생각해 보세요 ('+a.tries+'/2)'+(x.h?' · 힌트: '+esc(x.h):'')+'</div>';
-    return '<div class="q" data-i="'+i+'"><div class="qt">Q'+(i+1)+'. '+esc(x.q)+'</div>'+(x.h?'<div class="qh">💡 힌트: '+esc(x.h)+'</div>':'')+'<textarea rows="2" placeholder="답을 적으세요" '+(done?'disabled':'')+'>'+esc(a.text||"")+'</textarea>'+(done?'':'<div class="row"><button class="btn green sub">답 제출</button></div>')+fb+'</div>'; }).join("") : '<div class="hint">이 달에는 퀴즈가 없습니다.</div>';
+  box.innerHTML = Q.length ? Q.map(function(x,i){ var a = state.answers[i]||{}; var done = a.done===true; var ch = choicesOf(x, Q); var fb="";
+    if(done && a.ok) fb='<div class="fb ok">✔ 정답입니다!</div>';
+    else if(done) fb='<div class="fb show">아쉬워요. 정답은 「'+esc(x.a)+'」 입니다.<br><span style="font-weight:600;">확인 완료로 처리되었습니다. 꼭 기억해 두세요!</span></div>';
+    return '<div class="q" data-i="'+i+'"><div class="qt">Q'+(i+1)+'. '+esc(x.q)+'</div>'+(x.h && !done?'<div class="qh">💡 힌트: '+esc(x.h)+'</div>':'')+
+      '<div class="chs">'+ch.map(function(c,j){ var cls = "ch"; if(done){ if(c===String(x.a||"").trim()) cls+=" right"; else if(a.text===c) cls+=" wrong"; } return '<button class="'+cls+'" data-j="'+j+'" '+(done?'disabled':'')+'><span class="no">'+(j+1)+'</span><span class="tx">'+esc(c)+'</span></button>'; }).join("")+'</div>'+fb+'</div>'; }).join("") : '<div class="hint">이 달에는 문제가 없습니다.</div>';
   Array.prototype.forEach.call(box.querySelectorAll(".q"), function(el){
-    var i = +el.dataset.i, x = Q[i];
-    var ta = el.querySelector("textarea"); ta.oninput = function(){ state.answers[i] = Object.assign(state.answers[i]||{tries:0}, {text:ta.value}); persist(); };
-    var sb = el.querySelector(".sub"); if(sb) sb.onclick = function(){
-      var v = (ta.value||"").trim(); if(!v){ alert("답을 먼저 적어 주세요."); return; }
-      var a = state.answers[i] = Object.assign({tries:0}, state.answers[i]||{}, {text:v});
-      if(grade(x, v)){ a.ok = true; a.done = true; state.marks[i] = true; }
-      else { a.tries = (a.tries||0)+1; if(a.tries>=2){ a.ok = false; a.done = true; state.marks[i] = false; } }
+    var i = +el.dataset.i, x = Q[i], ch = choicesOf(x, Q);
+    Array.prototype.forEach.call(el.querySelectorAll("button.ch"), function(b){ b.onclick = function(){
+      if((state.answers[i]||{}).done) return;
+      var pick = ch[+b.dataset.j], ok = pick===String(x.a||"").trim();
+      state.answers[i] = {text:pick, tries:1, ok:ok, done:true}; state.marks[i] = ok;
       persist(); renderQuiz(); renderSign(); updateProg();
-    };
+    }; });
   });
   var doneN = Q.filter(function(_,i){ return (state.answers[i]||{}).done; }).length, correct = Q.filter(function(_,i){ return (state.answers[i]||{}).ok; }).length;
   $("#stQuiz").textContent = doneN+"/"+Q.length; $("#stQuiz").className = "st"+(Q.length && doneN===Q.length?" ok":"");
