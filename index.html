@@ -71,6 +71,8 @@
   .q .qt{font-size:17px;} .q .qh{font-size:15px;} .q textarea{font-size:17px;} .q .fb{font-size:16px;}
   .hint{font-size:15px;color:#4A5651;}
   /* v113: 객관식 2지선다 */
+  .who{font-size:18px;font-weight:800;color:#1F2A26;background:#FFF6EA;border:2px solid #E4C9A0;border-radius:12px;padding:10px 12px;margin-bottom:10px;} .who b{color:#A8632A;font-size:21px;}
+  .okbig{font-size:18px;font-weight:800;color:#1E6B4A;background:#E9F4EE;border:2px solid #1E6B4A;border-radius:12px;padding:12px;margin-top:10px;text-align:center;}
   .chs{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
   .ch{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;text-align:left;font-family:inherit;font-size:17px;font-weight:700;color:#1F2A26;background:#fff;border:2px solid #CBD5D0;border-radius:12px;padding:10px 12px;}
   .ch .no{flex:0 0 30px;height:30px;border-radius:50%;background:#EEF0EE;color:#1F2A26;display:grid;place-items:center;font-weight:800;}
@@ -84,7 +86,7 @@
 </style>
 </head>
 <body>
-<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small><span class="ver" id="verTag">v113 · 11/13 13:44 업데이트</span></div>
+<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small><span class="ver" id="verTag">v114 · 11/13 14:01 업데이트</span></div>
 <div class="wrap">
   <div class="card" id="cardWho">
     <h2>1. 나는 누구? <span class="st" id="stWho">선택</span></h2>
@@ -108,6 +110,7 @@
     </div>
     <div class="card" id="cardSign">
       <h2>4. 개인 서명하고 완료 <span class="st" id="stSign">대기</span></h2>
+      <div class="who" id="whoSign"></div>
       <canvas class="sig" id="sig"></canvas>
       <div class="row"><button class="btn" id="sigClear">지우기</button></div>
       <div class="row"><button class="btn primary" id="btnDone" disabled>수강 완료 · 서명 제출</button></div>
@@ -307,7 +310,7 @@ cv.addEventListener("touchstart", start, {passive:false}); cv.addEventListener("
 cv.addEventListener("mousedown", start); cv.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
 $("#sigClear").onclick = function(){ ctx.clearRect(0,0,cv.width,cv.height); hasSig=false; renderSign(); };
 function allDone(){ var m=month(); if(!m) return false; var vs=(m.videos||[]), Q=(m.quiz||[]); var vOk = true; var qOk = Q.every(function(_,i){ return (state.answers[i]||{}).done; }); return state.read && vOk && qOk; }
-function renderSign(){ var ok = allDone(); var wi = windowInfo(state.month);
+function renderSign(){ var ok = allDone(); var wi = windowInfo(state.month); var ws = $("#whoSign"); if(ws) ws.innerHTML = state.name ? '제출자: <b>'+esc(state.name)+'</b> <span style="font-size:15px;font-weight:700;color:#5E6B66;">(내 이름이 아니면 맨 위 1번에서 다시 고르세요)</span>' : "";
   $("#btnDone").disabled = !(ok && hasSig && wi.open) || state.done;
   $("#stSign").textContent = state.done ? "제출됨" : (!wi.open ? "열람만" : (ok ? (hasSig?"제출 가능":"서명 필요") : "대기")); $("#stSign").className = "st"+(state.done||(ok&&wi.open)?" ok":"");
   $("#doneHint").textContent = state.done ? "이미 제출했습니다. 수고하셨습니다!" : (!wi.open ? "⚠ "+wi.reason+" — 요점·문제는 볼 수 있지만 수강 완료로 제출되지 않습니다." : (ok ? "서명 후 「수강 완료」를 누르세요." : "2·3단계를 모두 마치고 서명하면 제출할 수 있습니다.")); }
@@ -315,10 +318,10 @@ function sigPng(){ var c = document.createElement("canvas"); c.width=400; c.heig
 function payload(){ var m = month(); var Q=(m.quiz||[]); var correct = Q.filter(function(_,i){ return (state.answers[i]||{}).ok; }).length;
   return { year:DATA.year, month:state.month+1, name:state.name, completedAt:new Date().toISOString(), topic:m.topic||"", videos:[], quizScore:correct, quizTotal:Q.length, answers:Q.map(function(x,i){ var an=state.answers[i]||{}; return {q:x.q, a:an.text||"", ok:an.ok===true, tries:an.tries||0}; }), sig:sigPng(), device:navigator.userAgent.slice(0,80) }; }
 var lastPayload = null;
-$("#btnDone").onclick = function(){ if(!allDone() || !hasSig) return; var wi = windowInfo(state.month); if(!wi.open){ alert(wi.reason); return; } lastPayload = payload(); submit(lastPayload); };
+$("#btnDone").onclick = function(){ if(!allDone() || !hasSig) return; var wi = windowInfo(state.month); if(!wi.open){ alert(wi.reason); return; } if(!confirm("「"+state.name+"」 이름으로 제출합니다.\n본인 이름이 맞나요?\n\n(다른 사람 이름이면 「취소」를 누르고 맨 위 1번에서 내 이름을 고르세요)")) return; lastPayload = payload(); submit(lastPayload); };
 function submit(p){
   $("#btnDone").disabled = true; $("#btnDone").textContent = "전송 중…";
-  var finish = function(ok){ state.done = true; state.doneAt = p.completedAt; state.sent = !!ok; state.payload = p; persist(); $("#cardDone").classList.remove("hidden"); $("#cardDone").scrollIntoView({behavior:"smooth"});
+  var finish = function(ok){ $("#btnDone").textContent = ok ? "✔ 제출 완료" : "수강 완료 · 서명 제출"; state.done = true; state.doneAt = p.completedAt; state.sent = !!ok; state.payload = p; persist(); $("#cardDone").classList.remove("hidden"); $("#cardDone").scrollIntoView({behavior:"smooth"});
     var t = new Date(p.completedAt); $("#doneMsg").textContent = p.name+" · "+DATA.year+"년 "+p.month+"월 교육 · "+t.getMonth()+1+"월 "+t.getDate()+"일 "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+" 완료 · 퀴즈 "+p.quizScore+"/"+p.quizTotal + (ok ? " · 사무실로 전송되었습니다" : "");
     $("#doneMsg").textContent = $("#doneMsg").textContent.replace(/(\d+)월 (\d+)일/, function(_,a,b){ return (t.getMonth()+1)+"월 "+b+"일"; });
     showFallback(p, !ok);
@@ -331,12 +334,12 @@ function submit(p){
     .catch(function(){
       // 응답을 읽을 수 없는 환경(CORS)에서는 no-cors로 한 번 더 보냄 — 서버에는 기록되지만 확인은 못 하므로 코드도 함께 표시
       fetch(DATA.scriptUrl, { method:"POST", mode:"no-cors", body:body, headers:{"Content-Type":"text/plain;charset=utf-8"} })
-        .then(function(){ finish(true); $("#doneMsg").textContent += " (전송 확인은 사무실 동기화로)"; })
+        .then(function(){ finish(true); $("#doneMsg").textContent += " (전송 확인은 사무실 동기화로)"; var ob=$("#okBig"); if(ob) ob.textContent = "📨 보냈습니다 · 저장 확인은 사무실에서 합니다 (다시 보내지 마세요)"; })
         .catch(function(){ finish(false); });
     });
 }
 function codeOf(p){ return "EDU1:" + btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
-function showFallback(p, failed){ $("#fallback").classList.remove("hidden"); $("#code").textContent = codeOf(p); $("#fbHint").textContent = failed ? "서버로 보내지 못했습니다. 아래 수강 확인 코드를 복사해 사무실(품질관리팀)에 카톡으로 보내 주세요." : "전송되었습니다. 필요하면 아래 코드로도 사무실에 전달할 수 있습니다."; }
+function showFallback(p, failed){ var okb = $("#okBig"); if(!okb){ okb = document.createElement("div"); okb.id="okBig"; okb.className="okbig"; $("#fallback").parentNode.insertBefore(okb, $("#fallback")); } okb.textContent = "✅ 사무실 서버에 저장됐습니다 · 다시 보낼 필요 없습니다"; okb.style.display = failed ? "none" : "block"; if(!failed){ $("#fallback").classList.add("hidden"); return; } $("#fallback").classList.remove("hidden"); $("#code").textContent = codeOf(p); $("#fbHint").textContent = failed ? "서버로 보내지 못했습니다. 아래 수강 확인 코드를 복사해 사무실(품질관리팀)에 카톡으로 보내 주세요." : "전송되었습니다. 필요하면 아래 코드로도 사무실에 전달할 수 있습니다."; }
 $("#btnCopy").onclick = function(){ var t = $("#code").textContent; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert("복사했습니다. 카톡으로 붙여넣어 보내 주세요."); }); else { var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("복사했습니다."); } };
 $("#btnRetry").onclick = function(){ var p = lastPayload || state.payload; if(!p){ alert("보낼 기록이 없습니다. 「처음부터 다시 제출하기」로 진행해 주세요."); return; } $("#btnDone").disabled=false; submit(p); };
 $("#btnRedo").onclick = function(){ if(!confirm("이 달 수강을 처음부터 다시 진행할까요? (기존 제출 상태가 초기화됩니다)")) return; state.read=false; state.watched={}; state.vp={}; state.marks={}; state.answers={}; state.done=false; state.sent=false; state.payload=null; persist(); ctx.clearRect(0,0,cv.width,cv.height); hasSig=false; $("#cardDone").classList.add("hidden"); $("#btnDone").textContent="수강 완료 · 서명 제출"; renderCourse(); window.scrollTo({top:0,behavior:"smooth"}); };
