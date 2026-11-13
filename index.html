@@ -59,12 +59,24 @@
   .prog{position:sticky;bottom:0;background:rgba(15,58,49,.96);color:#fff;padding:10px 14px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;z-index:5;}
   .prog .bar{flex:1;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;} .prog .bar i{display:block;height:100%;background:#FFB347;width:0;transition:.3s;}
   .hidden{display:none;}
+  /* v112: 영상 삭제 · 큰 글씨 */
+  body{word-break:keep-all;overflow-wrap:break-word;}
+  .top .ver{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:#123A33;background:#FCF1D0;padding:3px 9px;border-radius:999px;}
+  .names button,.months button{font-size:17px;min-height:54px;}
+  .topic{font-size:21px;} .sub{font-size:15px;}
+  .it .t{font-size:17px;line-height:1.4;} .it .d{font-size:16px;line-height:1.5;color:#3F4A46;} .it .n{flex-basis:28px;height:28px;font-size:14px;}
+  .it.head .t{font-size:16px;}
+  .vnote{margin-top:12px;padding:11px 13px;border-radius:12px;background:#EEF4F1;color:#1F2A26;font-size:15px;line-height:1.5;}
+  .btn{font-size:17px;min-height:54px;}
+  .q .qt{font-size:17px;} .q .qh{font-size:15px;} .q textarea{font-size:17px;} .q .fb{font-size:16px;}
+  .hint{font-size:15px;color:#4A5651;}
+  .card h2{font-size:18px;} .card h2 .st{font-size:13px;}
   #installBar{position:fixed;left:12px;right:12px;bottom:56px;z-index:6;background:#FFF6EA;color:#A8632A;border:1.5px solid #E4D9C6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px -14px rgba(0,0,0,.6);}
   #installBar.hidden{display:none;}
 </style>
 </head>
 <body>
-<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small></div>
+<div class="top"><b>🍞 빵을그리다 월별 위생교육 · 모바일 수강</b><small id="topSub">이름과 교육 월을 고르고 순서대로 진행하세요</small><small id="srvTag" style="display:block;margin-top:4px;font-weight:700;"></small><span class="ver" id="verTag">v112 · 11/13 13:34 업데이트</span></div>
 <div class="wrap">
   <div class="card" id="cardWho">
     <h2>1. 나는 누구? <span class="st" id="stWho">선택</span></h2>
@@ -74,28 +86,24 @@
   </div>
   <div id="course" class="hidden">
     <div class="card" id="cardContent">
-      <h2>2. 교육 내용 <span class="st" id="stContent">읽기</span></h2>
+      <h2>2. 이번 달 영상 요점 <span class="st" id="stContent">읽기</span></h2>
       <div class="topic" id="topic"></div><div class="sub" id="subtitle"></div>
       <ol class="items" id="items"></ol>
-      <div style="margin-top:12px;"><button class="btn green" id="btnRead">✔ 내용을 모두 읽었습니다</button></div>
-    </div>
-    <div class="card" id="cardVideos">
-      <h2>3. 교육 영상 <span class="st" id="stVideos">0/0</span></h2>
-      <div id="videos"></div>
-      <div class="hint" id="vidHint">영상을 끝까지 보면 자동으로 ✔ 처리됩니다. 유튜브가 열리지 않는 경우 일정 시간 후 「시청 완료」 버튼이 나타납니다.</div>
+      <div class="vnote" id="vidNote"></div>
+      <div style="margin-top:12px;"><button class="btn green" id="btnRead">✔ 요점을 모두 읽었습니다</button></div>
     </div>
     <div class="card" id="cardQuiz">
-      <h2>4. 위생 퀴즈 <span class="st" id="stQuiz">0/0</span></h2>
+      <h2>3. 위생 문제 풀기 <span class="st" id="stQuiz">0/0</span></h2>
       <div id="quiz"></div>
       <div class="score" id="score"></div>
       <div class="hint">답을 적고 「답 제출」을 누르면 자동으로 채점됩니다(표현이 달라도 뜻이 맞으면 정답). 두 번 틀리면 정답을 알려주고 확인 완료로 넘어갑니다. 적은 답은 그대로 기록됩니다.</div>
     </div>
     <div class="card" id="cardSign">
-      <h2>5. 서명하고 완료 <span class="st" id="stSign">대기</span></h2>
+      <h2>4. 개인 서명하고 완료 <span class="st" id="stSign">대기</span></h2>
       <canvas class="sig" id="sig"></canvas>
       <div class="row"><button class="btn" id="sigClear">지우기</button></div>
       <div class="row"><button class="btn primary" id="btnDone" disabled>수강 완료 · 서명 제출</button></div>
-      <div class="hint" id="doneHint">2·3·4단계를 모두 마치고 서명하면 제출할 수 있습니다.</div>
+      <div class="hint" id="doneHint">2·3단계를 마치고 서명하면 제출할 수 있습니다.</div>
     </div>
     <div class="card hidden" id="cardDone">
       <div class="done"><div class="big">🎉</div><h3 id="doneTitle">수강 완료!</h3><p id="doneMsg"></p></div>
@@ -210,7 +218,7 @@ function renderCourse(){
   $("#topic").textContent = m.topic||""; $("#subtitle").textContent = m.subtitle||"";
   $("#items").innerHTML = (m.items||[]).map(function(it){ if(it.head!=null) return '<li class="it head"><span class="t">▍ '+esc(it.head)+'</span></li>'; return '<li class="it"><span class="n">'+(it.no||"")+'</span><span><span class="t">'+esc(it.title)+'</span>'+(it.desc?'<span class="d">'+esc(it.desc)+'</span>':'')+'</span></li>'; }).join("");
   $("#stContent").textContent = state.read ? "완료" : "읽기"; $("#stContent").className = "st"+(state.read?" ok":"");
-  $("#btnRead").disabled = state.read; $("#btnRead").textContent = state.read ? "✔ 내용 확인 완료" : "✔ 내용을 모두 읽었습니다"; $("#btnRead").classList.toggle("doneok", !!state.read);
+  $("#btnRead").disabled = state.read; $("#btnRead").textContent = state.read ? "✔ 요점 확인 완료" : "✔ 요점을 모두 읽었습니다"; $("#btnRead").classList.toggle("doneok", !!state.read);
   renderVideos(); renderQuiz(); renderSign(); updateProg();
   if(state.done){ $("#cardDone").classList.remove("hidden");
     if(state.payload){ var p=state.payload, t=new Date(p.completedAt); $("#doneMsg").textContent = p.name+" · "+DATA.year+"년 "+p.month+"월 교육 · "+(t.getMonth()+1)+"월 "+t.getDate()+"일 "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+" 완료 · 퀴즈 "+p.quizScore+"/"+p.quizTotal+(state.sent?" · 사무실로 전송되었습니다":" · 전송 확인 안 됨"); showFallback(p, !state.sent); }
@@ -219,82 +227,11 @@ function renderCourse(){
 }
 $("#btnRead").onclick = function(){ state.read = true; persist(); renderCourse(); };
 
-// 3. 영상 (YouTube IFrame API) — 필요한 구간만 재생 · 이어보기 · 한국어 자막
-/* 영상별 재생 구간: 「유튜브 ID」: {s:"시작 분:초", e:"끝 분:초"} — 비워 두면 영상 전체를 봅니다.
-   월별 자료에 구간(v.s, v.e)이 들어 있으면 그것이 먼저 쓰입니다.
-   예) var VIDEO_SEG = { "9_Bs_2Dtg9o": {s:"3:10", e:"12:40"} }; */
-var VIDEO_SEG = {};
-var players = {}, ytReady = false, ytFailed = false;
-if(!state.vp || typeof state.vp!=="object") state.vp = {};   // 영상별 시청 기록 {id:{r:[[시작초,끝초],…], t:마지막 위치}}
-window.onYouTubeIframeAPIReady = function(){ ytReady = true; mountPlayers(); };
-(function loadYT(){ var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = function(){ ytFailed = true; renderVideos(); }; document.head.appendChild(s); setTimeout(function(){ if(!ytReady){ ytFailed = true; renderVideos(); } }, 8000); })();
-function toSec(x){ if(x==null || x==="") return 0; if(typeof x==="number") return Math.max(0, Math.floor(x)); var p = String(x).trim().split(":").map(Number); if(!p.length || p.some(isNaN)) return 0; return p.length>=3 ? p[0]*3600+p[1]*60+p[2] : (p.length===2 ? p[0]*60+p[1] : p[0]); }
-function segOf(v){ var g = VIDEO_SEG[v.id] || {}; var s = toSec(v.s!=null && v.s!=="" ? v.s : g.s), e = toSec(v.e!=null && v.e!=="" ? v.e : g.e); if(e && e<=s) e = 0; return {s:s, e:e, on:!!(s||e)}; }
-function segEnd(v, d){ var g = segOf(v); return g.e || d || v.dur || 0; }
-function segLen(v, d){ var g = segOf(v), end = segEnd(v, d); return end ? Math.max(0, end-g.s) : 0; }
-function vpOf(id){ var o = state.vp[id]; if(!o || typeof o!=="object"){ o = state.vp[id] = {r:[], t:0}; } if(!Array.isArray(o.r)) o.r = []; return o; }
-function addRange(o, a, b){ if(b<a) return; o.r.push([a,b]); o.r.sort(function(x,y){ return x[0]-y[0]; }); var out = []; o.r.forEach(function(x){ var l = out[out.length-1]; if(l && x[0]<=l[1]+1) l[1] = Math.max(l[1], x[1]); else out.push([x[0], x[1]]); }); o.r = out; }
-function coverOf(v, d){ var g = segOf(v), end = segEnd(v, d), len = segLen(v, d); if(!len) return 0; var o = vpOf(v.id), n = 0;
-  o.r.forEach(function(x){ var a = Math.max(x[0], g.s), b = Math.min(x[1], end-1); if(b>=a) n += b-a+1; }); return Math.min(1, n/len); }
-function fmt(sec){ sec = Math.max(0, Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return m+":"+(s<10?"0":"")+s; }
-function lenTxt(sec){ var m = Math.round(sec/60); return m>=1 ? m+"분" : sec+"초"; }
-function resumeAt(v){ var g = segOf(v), end = segEnd(v, 0), o = vpOf(v.id); var t = o.t||0; if(state.watched[v.id] || t < g.s+5 || (end && t > end-5)) return g.s; return Math.floor(t); }
+// 3. 영상 — v112(11/13)부터 개인 수강에서는 영상을 틀지 않습니다. 영상은 월례 집합교육(해썹 PPT)에서만 봅니다.
 function renderVideos(){
-  var m = month(); var vs = (m && m.videos)||[];
-  var box = $("#videos");
-  box.innerHTML = vs.length ? vs.map(function(v,i){ var ok = !!state.watched[v.id]; var g = segOf(v); var len = segLen(v, 0);
-    var tm = g.on ? '<span style="color:#7A8580;font-weight:600;font-size:12px;">구간 '+fmt(g.s)+' ~ '+(g.e?fmt(g.e):'끝')+(len?' · '+lenTxt(len):'')+'</span>'
-                  : (v.dur ? '<span style="color:#7A8580;font-weight:600;font-size:12px;">'+fmt(v.dur)+'</span>' : '');
-    var c = coverOf(v, 0), rs = resumeAt(v);
-    var pill = ok ? "✔ 시청 완료" : (c>0 ? "▶ 시청 "+Math.round(c*100)+"%" : "미시청");
-    var note = (!ok && rs > g.s) ? '<div style="padding:0 12px 8px;font-size:12.5px;color:#B86A1E;font-weight:700;">↻ 지난번에 본 곳('+fmt(rs)+')부터 이어서 재생합니다. 본 부분은 다시 안 봐도 됩니다.</div>'
-             : (g.on && !ok ? '<div style="padding:0 12px 8px;font-size:12.5px;color:#7A8580;font-weight:700;">이번 교육에 필요한 부분만 재생됩니다. 끝나면 자동으로 멈춥니다.</div>' : '');
-    return '<div class="vid" data-i="'+i+'"><div class="frame"><div id="yt_'+i+'"></div></div><div class="meta"><b>'+esc(v.title)+(tm?' '+tm:'')+'</b><span class="pill '+(ok?"ok":(c>0?"play":""))+'" id="pill_'+i+'">'+pill+'</span></div>'+note+'<div class="rate" id="rate_'+i+'"><span>배속</span>'+[1,1.25,1.5,2].map(function(r){ return '<button data-r="'+r+'" class="'+(r===1?"on":"")+'">'+r+'x</button>'; }).join("")+'</div>'+(ok?'':'<div class="row" style="padding:0 12px 12px;margin:0;"><button class="btn manual hidden" id="man_'+i+'">시청 완료</button></div>')+'</div>'; }).join("") : '<div class="hint">이 달에는 교육 영상이 없습니다.</div>';
-  var n = vs.filter(function(v){ return state.watched[v.id]; }).length;
-  $("#stVideos").textContent = (m && m.videoOptional) ? (n+"/"+vs.length+" · 선택") : (n+"/"+vs.length); $("#stVideos").className = "st"+((m && m.videoOptional) || (vs.length && n===vs.length)?" ok":"");
-  var vh=$("#vidHint"); if(vh) vh.textContent = (m && m.videoOptional) ? "이 달은 이미 집합교육을 받았으므로 영상 시청은 선택입니다. 복습으로 보셔도 좋습니다." : "끝까지 보면 자동으로 ✔ 처리됩니다. 쉬는 시간에 나눠 보셔도 본 곳이 저장되어 다음에 이어서 재생됩니다. 한국어 자막이 자동으로 켜집니다(영상에 자막이 있는 경우). 유튜브가 열리지 않으면 잠시 뒤 「시청 완료」 버튼이 나타납니다.";
-  mountPlayers();
+  var m = month(); var vs = (m && m.videos)||[]; var el = $("#vidNote"); if(!el) return;
+  el.innerHTML = vs.length ? '📺 영상은 월례 집합교육(해썹 PPT)에서 함께 봅니다. 위 요점은 이번 달 영상 '+vs.map(function(v){ return '「'+esc(v.title||"")+'」'; }).join(", ")+'의 핵심입니다.' : '📺 영상은 월례 집합교육(해썹 PPT)에서 함께 봅니다.';
 }
-function mountPlayers(){
-  var m = month(); var vs = (m && m.videos)||[];
-  vs.forEach(function(v,i){
-    var host = document.getElementById("yt_"+i); if(!host) return;
-    if(ytReady && window.YT && YT.Player && !host.dataset.mounted){
-      host.dataset.mounted = "1";
-      var timer = null; var lastT = -1; var lastSave = 0; var g = segOf(v);
-      var save = function(force){ var now = Date.now(); if(force || now-lastSave > 4000){ lastSave = now; persist(); } };
-      var tick = function(){ var pl = players[i]; if(!pl || !pl.getCurrentTime) return; var ct = pl.getCurrentTime(); var d = pl.getDuration()||v.dur||0; var o = vpOf(v.id);
-        if(lastT>=0 && ct-lastT>0 && ct-lastT<=2.6){ addRange(o, Math.floor(lastT), Math.floor(ct)); }   // 순서대로 재생한 구간만 인정(3초 이상 점프는 제외)
-        lastT = ct; o.t = Math.floor(ct);
-        var c = coverOf(v, d); var p=document.getElementById("pill_"+i);
-        if(p && !state.watched[v.id]){ p.textContent="▶ 시청 중 "+Math.round(c*100)+"%"; p.className="pill play"; }
-        save(false);
-        if(!state.watched[v.id] && d && c>=0.95){ markWatched(v.id); } };
-      var pv = {rel:0, playsinline:1, modestbranding:1, cc_load_policy:1, cc_lang_pref:"ko", hl:"ko", start:resumeAt(v)};
-      if(g.e) pv.end = g.e;
-      players[i] = new YT.Player("yt_"+i, { videoId:v.id, playerVars:pv, events:{
-        onReady:function(e){ try{ e.target.setOption && e.target.setOption("captions","track",{languageCode:"ko"}); }catch(x){}
-          var rb=document.getElementById("rate_"+i); if(rb){ Array.prototype.forEach.call(rb.querySelectorAll("button"), function(b){ b.onclick=function(){ try{ e.target.setPlaybackRate(+b.dataset.r); }catch(x){} Array.prototype.forEach.call(rb.querySelectorAll("button"), function(x){ x.classList.toggle("on", x===b); }); }; }); } },
-        onStateChange:function(e){
-          if(e.data===YT.PlayerState.PLAYING){ lastT = e.target.getCurrentTime(); if(timer) clearInterval(timer); timer = setInterval(tick, 250); }
-          else { if(timer){ clearInterval(timer); timer=null; } tick(); save(true); }
-          if(e.data===YT.PlayerState.ENDED){ var c = coverOf(v, e.target.getDuration()||v.dur||0); if(c>=0.9) markWatched(v.id); else { var p=document.getElementById("pill_"+i); if(p){ p.textContent="⚠ 건너뛴 구간 있음 ("+Math.round(c*100)+"%) — 빠진 부분을 다시 보세요"; p.className="pill"; } } }
-        } } });
-    } else if(ytFailed && !host.dataset.mounted){
-      host.dataset.mounted = "1";
-      var rb0=document.getElementById("rate_"+i); if(rb0) rb0.style.display="none";
-      var g0 = segOf(v);
-      host.innerHTML = '<a href="https://www.youtube.com/watch?v='+v.id+(g0.s?'&t='+g0.s+'s':'')+'" target="_blank" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:800;background:#123A33;">▶ 유튜브 앱에서 보기'+(g0.on?' ('+fmt(g0.s)+(g0.e?' ~ '+fmt(g0.e):'')+')':'')+'</a>';
-      armManual(i, v, 0);
-    }
-  });
-}
-function armManual(i, v, delay){ // 끝까지 재생 감지가 안 될 때: 재생 시간(또는 60초) 뒤 수동 완료 버튼
-  var b = document.getElementById("man_"+i); if(!b || b.dataset.armed) return; b.dataset.armed="1";
-  var wait = delay!=null ? delay : Math.max(30, Math.round((segLen(v,0)||v.dur||60)*0.8))*1000;
-  setTimeout(function(){ b.classList.remove("hidden"); b.onclick = function(){ if(confirm("영상을 끝까지 보셨나요?")) markWatched(v.id); }; }, wait);
-}
-function markWatched(id){ state.watched[id] = new Date().toISOString(); persist(); renderVideos(); renderSign(); updateProg(); }
 
 // 4. 퀴즈 (자동 채점: 넓은 의미로 맞으면 정답, 2번 틀리면 정답 공개 후 확인 완료)
 function norm(s){ return String(s||"").toLowerCase().replace(/[\s·,\.\/()\[\]:;'"!?~\-_+&%]/g,""); }
@@ -347,14 +284,14 @@ function end(){ drawing=false; }
 cv.addEventListener("touchstart", start, {passive:false}); cv.addEventListener("touchmove", move, {passive:false}); cv.addEventListener("touchend", end);
 cv.addEventListener("mousedown", start); cv.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
 $("#sigClear").onclick = function(){ ctx.clearRect(0,0,cv.width,cv.height); hasSig=false; renderSign(); };
-function allDone(){ var m=month(); if(!m) return false; var vs=(m.videos||[]), Q=(m.quiz||[]); var vOk = m.videoOptional ? true : vs.every(function(v){ return state.watched[v.id]; }); var qOk = Q.every(function(_,i){ return (state.answers[i]||{}).done; }); return state.read && vOk && qOk; }
+function allDone(){ var m=month(); if(!m) return false; var vs=(m.videos||[]), Q=(m.quiz||[]); var vOk = true; var qOk = Q.every(function(_,i){ return (state.answers[i]||{}).done; }); return state.read && vOk && qOk; }
 function renderSign(){ var ok = allDone(); var wi = windowInfo(state.month);
   $("#btnDone").disabled = !(ok && hasSig && wi.open) || state.done;
   $("#stSign").textContent = state.done ? "제출됨" : (!wi.open ? "열람만" : (ok ? (hasSig?"제출 가능":"서명 필요") : "대기")); $("#stSign").className = "st"+(state.done||(ok&&wi.open)?" ok":"");
-  $("#doneHint").textContent = state.done ? "이미 제출했습니다. 수고하셨습니다!" : (!wi.open ? "⚠ "+wi.reason+" — 내용·영상·퀴즈는 볼 수 있지만 수강 완료로 제출되지 않습니다." : (ok ? "서명 후 「수강 완료」를 누르세요." : "2·3·4단계를 모두 마치고 서명하면 제출할 수 있습니다.")); }
+  $("#doneHint").textContent = state.done ? "이미 제출했습니다. 수고하셨습니다!" : (!wi.open ? "⚠ "+wi.reason+" — 요점·문제는 볼 수 있지만 수강 완료로 제출되지 않습니다." : (ok ? "서명 후 「수강 완료」를 누르세요." : "2·3단계를 모두 마치고 서명하면 제출할 수 있습니다.")); }
 function sigPng(){ var c = document.createElement("canvas"); c.width=400; c.height=160; var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,400,160); x.drawImage(cv,0,0,400,160); return c.toDataURL("image/png"); }
 function payload(){ var m = month(); var Q=(m.quiz||[]); var correct = Q.filter(function(_,i){ return (state.answers[i]||{}).ok; }).length;
-  return { year:DATA.year, month:state.month+1, name:state.name, completedAt:new Date().toISOString(), topic:m.topic||"", videos:(m.videos||[]).filter(function(v){ return state.watched[v.id]; }).map(function(v){ return v.title; }), quizScore:correct, quizTotal:Q.length, answers:Q.map(function(x,i){ var an=state.answers[i]||{}; return {q:x.q, a:an.text||"", ok:an.ok===true, tries:an.tries||0}; }), sig:sigPng(), device:navigator.userAgent.slice(0,80) }; }
+  return { year:DATA.year, month:state.month+1, name:state.name, completedAt:new Date().toISOString(), topic:m.topic||"", videos:[], quizScore:correct, quizTotal:Q.length, answers:Q.map(function(x,i){ var an=state.answers[i]||{}; return {q:x.q, a:an.text||"", ok:an.ok===true, tries:an.tries||0}; }), sig:sigPng(), device:navigator.userAgent.slice(0,80) }; }
 var lastPayload = null;
 $("#btnDone").onclick = function(){ if(!allDone() || !hasSig) return; var wi = windowInfo(state.month); if(!wi.open){ alert(wi.reason); return; } lastPayload = payload(); submit(lastPayload); };
 function submit(p){
@@ -381,7 +318,7 @@ function showFallback(p, failed){ $("#fallback").classList.remove("hidden"); $("
 $("#btnCopy").onclick = function(){ var t = $("#code").textContent; if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert("복사했습니다. 카톡으로 붙여넣어 보내 주세요."); }); else { var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("복사했습니다."); } };
 $("#btnRetry").onclick = function(){ var p = lastPayload || state.payload; if(!p){ alert("보낼 기록이 없습니다. 「처음부터 다시 제출하기」로 진행해 주세요."); return; } $("#btnDone").disabled=false; submit(p); };
 $("#btnRedo").onclick = function(){ if(!confirm("이 달 수강을 처음부터 다시 진행할까요? (기존 제출 상태가 초기화됩니다)")) return; state.read=false; state.watched={}; state.vp={}; state.marks={}; state.answers={}; state.done=false; state.sent=false; state.payload=null; persist(); ctx.clearRect(0,0,cv.width,cv.height); hasSig=false; $("#cardDone").classList.add("hidden"); $("#btnDone").textContent="수강 완료 · 서명 제출"; renderCourse(); window.scrollTo({top:0,behavior:"smooth"}); };
-function updateProg(){ var m=month(); if(!state.name||!m){ $("#progB").style.width="0%"; $("#progP").textContent="0%"; return; } var vs=(m.videos||[]), Q=(m.quiz||[]); var optV = !!m.videoOptional; var total = 1+(optV?0:vs.length)+Q.length, done = (state.read?1:0)+(optV?0:vs.filter(function(v){return state.watched[v.id];}).length)+Q.filter(function(_,i){return (state.answers[i]||{}).done;}).length; var p=Math.round(done/total*100); $("#progB").style.width=p+"%"; $("#progP").textContent=p+"%"; $("#progT").textContent = state.done ? "제출 완료 🎉" : (p>=100 ? "학습 완료 · 서명 후 제출" : "진행률"); }
+function updateProg(){ var m=month(); if(!state.name||!m){ $("#progB").style.width="0%"; $("#progP").textContent="0%"; return; } var vs=(m.videos||[]), Q=(m.quiz||[]); var optV = !!m.videoOptional; var total = 1+Q.length, done = (state.read?1:0)+Q.filter(function(_,i){return (state.answers[i]||{}).done;}).length; var p=Math.round(done/total*100); $("#progB").style.width=p+"%"; $("#progP").textContent=p+"%"; $("#progT").textContent = state.done ? "제출 완료 🎉" : (p>=100 ? "학습 완료 · 서명 후 제출" : "진행률"); }
 if(!state.name){ var nowd = new Date(); state.month = (nowd.getFullYear()===DATA.year) ? nowd.getMonth() : (DATA.defaultMonth!=null ? DATA.defaultMonth : 0); }
 // 홈 화면 설치(PWA): 서비스 워커 등록 + 설치 배너
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
